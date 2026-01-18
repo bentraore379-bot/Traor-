@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraoréFilm APK</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:#f8fafc}
+header{background:#020617;padding:20px;text-align:center}
+header h1{margin:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;padding:15px}
+.controls input,.controls select{padding:10px;border-radius:10px;border:none}
+.movies{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px}
+.card{background:#020617;border-radius:16px;padding:12px;display:flex;flex-direction:column}
+.card img{width:100%;border-radius:12px}
+.card h3{margin:8px 0}
+.platform{background:#1e293b;padding:5px 10px;border-radius:999px;font-size:.8rem;display:inline-block;margin:4px 4px 0 0}
+.watch{margin-top:10px;padding:10px;background:#2563eb;color:white;text-decoration:none;text-align:center;border-radius:10px}
+.fav{margin-top:8px;padding:8px;background:#dc2626;color:white;border:none;border-radius:10px;cursor:pointer}
+.fav.active{background:#16a34a}
+footer{text-align:center;padding:15px;opacity:.6}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 TraoréFilm APK</h1>
+<p>Films illimités • Favoris • Application Android</p>
+</header><div class="controls">
+<input type="text" id="search" placeholder="Rechercher un film…">
+<select id="genre">
+<option value="all">Tous</option>
+<option value="action">Action</option>
+<option value="scifi">Sci-Fi</option>
+<option value="animation">Animation</option>
+</select>
+</div><section class="movies" id="movies"></section><footer>© 2026 TraoréFilm APK</footer><script>
+// Films illimités (exemple, extensible via API TMDB)
+const films=[
+{title:'Inception',genre:'scifi',img:'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',platform:'Netflix'},
+{title:'Avengers Endgame',genre:'action',img:'https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg',platform:'Disney+'},
+{title:'Spider-Man Spider-Verse',genre:'animation',img:'https://image.tmdb.org/t/p/w500/ym1dxyOk4jFcSl4Q2zmRrA5BEEN.jpg',platform:'Netflix'}
+];
+
+const movies=document.getElementById('movies');
+const favs=JSON.parse(localStorage.getItem('favs')||'[]');
+
+function render(){
+movies.innerHTML='';
+const text=search.value.toLowerCase();
+const g=genre.value;
+films.forEach(f=>{
+if((g==='all'||f.genre===g)&&f.title.toLowerCase().includes(text)){
+const card=document.createElement('div');
+card.className='card';
+const isFav=favs.includes(f.title);
+card.innerHTML=`
+<img src="${f.img}">
+<h3>${f.title}</h3>
+<span class="platform">${f.platform}</span>
+<a class="watch" href="#">▶ Regarder</a>
+<button class="fav ${isFav?'active':''}">${isFav?'✓ Favori':'♡ Favori'}</button>`;
+card.querySelector('.fav').onclick=()=>toggleFav(f.title);
+movies.appendChild(card);
+}
+});
+}
+
+function toggleFav(title){
+const i=favs.indexOf(title);
+if(i>-1)favs.splice(i,1);else favs.push(title);
+localStorage.setItem('favs',JSON.stringify(favs));
+render();
+}
+
+search.oninput=render;
+genre.onchange=render;
+render();
+</script></body>
+</html>
